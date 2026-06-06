@@ -2,5 +2,77 @@ CREATE DATABASE IF NOT EXISTS camera_borrow DEFAULT CHARACTER SET utf8mb4 COLLAT
 
 USE camera_borrow;
 
--- Core tables will be added here:
--- users, devices, device_accessories, device_images, borrow_records, banners.
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '用户ID',
+  role TINYINT NOT NULL DEFAULT 0 COMMENT '用户角色：0-普通用户，1-管理员',
+  name VARCHAR(50) NOT NULL UNIQUE COMMENT '用户真实姓名',
+  grade TINYINT NOT NULL DEFAULT 0 COMMENT '用户年级：0-大一，1-大二，2-大三，3-大四, 4-研究生， 5-其他',
+  password VARCHAR(100) NOT NULL COMMENT '密码',
+  avatar VARCHAR(200) DEFAULT '' COMMENT '头像URL',
+  phone VARCHAR(11) DEFAULT '' COMMENT '手机号',
+  restriction_status TINYINT NOT NULL DEFAULT 0 COMMENT '限制状态：0-正常，1-受限',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+)
+
+CREATE TABLE IF NOT EXISTS devices (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '设备ID',
+  name VARCHAR(50) NOT NULL COMMENT '设备名称',
+  code VARCHAR(50) NOT NULL UNIQUE COMMENT '设备编号',
+  type TINYINT NOT NULL DEFAULT 0 COMMENT '设备类型：0-相机，1-镜头，2-支架，3-其他',
+  brand VARCHAR(50) DEFAULT '' COMMENT '设备品牌',
+  tags VARCHAR(200) DEFAULT '' COMMENT '设备标签',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT 'available-可用，borrowing-借出，repairing-维修中，damaged-损坏，returned-已还，disabled-停用',
+  location VARCHAR(200) DEFAULT '' COMMENT '设备位置',
+  description TEXT DEFAULT '' COMMENT '设备描述',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+)
+
+CREATE TABLE IF NOT EXISTS device_accessories (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '设备配件ID',
+  device_id BIGINT NOT NULL COMMENT '所属设备ID',
+  name VARCHAR(50) NOT NULL COMMENT '配件名称',
+  quantity INT NOT NULL DEFAULT 1 COMMENT '配件数量',
+  note TEXT DEFAULT '' COMMENT '备注说明'
+)
+
+CREATE TABLE IF NOT EXISTS device_images (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '设备图片ID',
+  device_id BIGINT NOT NULL COMMENT '所属设备ID',
+  image_url VARCHAR(200) NOT NULL COMMENT '图片URL',
+)
+
+CREATE TABLE IF NOT EXISTS borrow_records (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '借出记录ID',
+  device_id BIGINT NOT NULL COMMENT '设备ID',
+  user_id BIGINT NOT NULL COMMENT '借出用户ID',
+  borrow_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '借出时间',
+  return_time DATETIME DEFAULT NULL COMMENT '归还时间',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '状态：pending_review-待审核，borrowing-借出，returned-已还，rejected-申请被拒绝，overdue-逾期，return_pending-等待归还确认',
+  apply_reason TEXT DEFAULT '' COMMENT '申请理由',
+  reviewed_time DATETIME DEFAULT NULL COMMENT '审核时间',
+  reviewer_id BIGINT DEFAULT NULL COMMENT '审核员ID'
+  reject_reason TEXT DEFAULT '' COMMENT '拒绝理由'
+  overdue_days INT DEFAULT 0 COMMENT '逾期天数'
+  final_overdue_time INT DEFAULT NULL COMMENT '最终逾期时间'
+  return_requested_time DATETIME DEFAULT NULL COMMENT '归还请求时间',
+  return_approved_time DATETIME DEFAULT NULL COMMENT '归还确认时间',
+  return_reviewer_id BIGINT DEFAULT NULL COMMENT '归还审核员ID'
+  returned_time DATETIME DEFAULT NULL COMMENT '实际归还时间',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+)
+
+CREATE TABLE IF NOT EXISTS banners (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '轮播图ID',
+  title VARCHAR(50) NOT NULL COMMENT '标题',
+  description TEXT DEFAULT '' COMMENT '描述',
+  image_url VARCHAR(200) NOT NULL COMMENT '图片URL',
+  link_url VARCHAR(200) DEFAULT '' COMMENT '链接URL',
+  sort_order INT NOT NULL DEFAULT 0 COMMENT '排序顺序',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0-正常，1-禁用',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+ )
+
