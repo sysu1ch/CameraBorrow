@@ -1,0 +1,9 @@
+:root {
+  --color-primary: #2563eb;
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-danger: #dc2626;
+  --color-text: #1f2933;
+  --color-muted: #6b7280;
+  --page-max-width: 960px;
+}
